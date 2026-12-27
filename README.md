@@ -107,13 +107,16 @@ bash scripts/check-api.sh
 
 ## CI/CD
 
-[GitHub Actions](https://github.com/FawkesguyD/IP-Service-java/actions/workflows/ci-cd.yml) запускается при push в ветку `main` или вручную.
+[GitHub Actions](https://github.com/FawkesguyD/IP-Service-java/actions/workflows/ci-cd.yml) запускает процесс CI/CD при отправке изменений в ветку `main`. Процесс также можно запустить вручную.
 
-| Задание | Описание |
-| --- | --- |
-| `publish` | Сборка приложения, тестирование, сборка и публикация Docker-образа в GHCR |
-| `verify` | Загрузка опубликованного образа, запуск контейнера и проверка API |
+| Задание | Зависит от | Описание |
+| --- | --- | --- |
+| `lint` | Нет | Проверяет исходный код Java с помощью Checkstyle. |
+| `test` | `lint` | Запускает тесты JUnit через Maven. |
+| `build` | `test` | Собирает Docker-образ без повторного запуска тестов. Сохраняет `image.tar` как артефакт `docker-image`. |
+| `publish` | `build` | Загружает образ из артефакта `docker-image`. Публикует образ в GHCR. |
+| `verify` | `build`, `publish` | Загружает образ из GHCR и запускает контейнер. Проверяет HTTP API скриптом `scripts/check-api.sh`. |
 
 Тег образа: `sha-<полный SHA коммита>`.
 
-Для публикации используется секрет `CONTAINER_REGISTRY_TOKEN` с правами `write:packages` и `read:packages`.
+Задания `publish` и `verify` используют секрет `CONTAINER_REGISTRY_TOKEN` для входа в GHCR. Токену нужны права `write:packages` для публикации и `read:packages` для загрузки образа.
