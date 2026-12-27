@@ -104,6 +104,10 @@ jobs:
           docker pull "$IMAGE"
           docker run -d --name ip-service \
             -p 127.0.0.1:8000:8000 "$IMAGE"
-          trap 'docker logs ip-service; docker rm -f ip-service' EXIT
+          trap '
+            docker inspect --format "{{json .State}}" ip-service || true
+            docker logs ip-service || true
+            docker rm -f ip-service
+          ' EXIT
           bash scripts/check-api.sh
           echo "Verified $IMAGE" >> "$GITHUB_STEP_SUMMARY"
