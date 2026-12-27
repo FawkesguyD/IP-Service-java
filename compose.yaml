@@ -1,0 +1,8 @@
+services:
+  ip-service:
+    build: .
+    container_name: ip-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    pull_policy: always
